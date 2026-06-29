@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Habit Grid is a visual habit tracker for planning weekly routines and tracking streaks."
+    />
+    <title>Habit Grid</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0c1020;
+        --panel: rgba(19, 24, 45, 0.9);
+        --panel-2: rgba(27, 34, 63, 0.96);
+        --line: rgba(220, 230, 255, 0.14);
+        --text: #eef3ff;
+        --muted: #9aa8c7;
+        --green: #76f7bf;
+        --blue: #82c8ff;
+        --pink: #ff9bc8;
+        --yellow: #ffd166;
+        --shadow: rgba(0, 0, 0, 0.34);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(circle at 14% 0, rgba(118, 247, 191, 0.18), transparent 28rem),
+          radial-gradient(circle at 90% 8%, rgba(255, 155, 200, 0.16), transparent 28rem),
+          linear-gradient(135deg, #0c1020 0%, #111a32 48%, #1a1530 100%);
+        color: var(--text);
+        font-family: "Inter", system-ui, sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 auto;
+        padding: 34px 0 44px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 54px;
+      }
+
+      .topbar a {
+        color: var(--green);
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 22px;
+        align-items: end;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 780px;
+        margin-bottom: 12px;
+        color: #f8fbff;
+        font-size: clamp(46px, 7vw, 88px);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+      }
+
+      .hero p:not(.eyebrow) {
+        max-width: 680px;
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1.7;
+      }
+
+      .score-card,
+      .panel,
+      .habit-board,
+      .stat-card {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 24px 68px -46px var(--shadow);
+        backdrop-filter: blur(16px);
+      }
+
+      .score-card {
+        border-radius: 18px;
+        padding: 22px;
+      }
+
+      .score-card span {
+        display: block;
+        color: #f8fbff;
+        font-size: 42px;
+        font-weight: 800;
+      }
+
+      .score-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 18px;
+      }
+
+      .panel,
+      .habit-board {
+        border-radius: 20px;
+        padding: 22px;
+      }
+
+      .panel h2,
+      .habit-board h2 {
+        color: #f8fbff;
+        font-size: 22px;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        outline: none;
+        background: rgba(12, 16, 32, 0.78);
+        color: var(--text);
+        padding: 13px 14px;
+      }
+
+      input:focus {
+        border-color: var(--green);
+      }
+
+      .color-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .color-option {
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--color);
+      }
+
+      .color-option.is-active {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+
+      .primary-button,
+      .ghost-button {
+        min-height: 44px;
+        border: 1px solid rgba(118, 247, 191, 0.7);
+        border-radius: 12px;
+        background: rgba(118, 247, 191, 0.1);
+        color: var(--green);
+        font-weight: 800;
+      }
+
+      .ghost-button {
+        border-color: var(--line);
+        color: var(--muted);
+      }
+
+      .actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .stat-card {
+        border-radius: 16px;
+        padding: 16px;
+      }
+
+      .stat-card span {
+        display: block;
+        color: #f8fbff;
+        font-size: 28px;
+        font-weight: 800;
+      }
+
+      .stat-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .board-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .days {
+        display: grid;
+        grid-template-columns: 170px repeat(7, minmax(42px, 1fr)) 44px;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .days span:first-child {
+        text-align: left;
+      }
+
+      .habit-row {
+        display: grid;
+        grid-template-columns: 170px repeat(7, minmax(42px, 1fr)) 44px;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .habit-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        color: #f8fbff;
+        font-weight: 800;
+      }
+
+      .habit-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: var(--color);
+        flex: 0 0 auto;
+      }
+
+      .habit-name span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .cell {
+        aspect-ratio: 1;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(12, 16, 32, 0.6);
+        transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+      }
+
+      .cell:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.36);
+      }
+
+      .cell.is-done {
+        background: var(--color);
+        border-color: transparent;
+        box-shadow: 0 0 24px color-mix(in srgb, var(--color) 42%, transparent);
+      }
+
+      .remove-button {
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(255, 155, 200, 0.42);
+        border-radius: 10px;
+        background: rgba(255, 155, 200, 0.08);
+        color: var(--pink);
+        font-weight: 800;
+      }
+
+      .empty {
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        padding: 30px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 960px) {
+        .hero,
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 26px, 1180px);
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .days,
+        .habit-row {
+          grid-template-columns: 120px repeat(7, 38px) 38px;
+          overflow-x: auto;
+        }
+
+        .habit-board {
+          overflow-x: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a href="https://github.com/MoeyKarimi" target="_blank" rel="noreferrer">Back to GitHub</a>
+        <a href="https://github.com/MoeyKarimi/habit-grid" target="_blank" rel="noreferrer">
+          Repository
+        </a>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">weekly habit tracker</p>
+          <h1>Habit Grid</h1>
+          <p>
+            Build a weekly routine, mark off progress, and keep a clean visual record of the small
+            things you want to do consistently.
+          </p>
+        </div>
+        <article class="score-card">
+          <span id="completionScore">0%</span>
+          <p>Weekly completion</p>
+        </article>
+      </section>
+
+      <main class="layout">
+        <aside class="panel">
+          <h2>Add Habit</h2>
+          <form id="habitForm">
+            <label>
+              Habit name
+              <input id="habitName" placeholder="Read 20 minutes" required />
+            </label>
+            <label>
+              Color
+              <div class="color-row" id="colorRow">
+                <button class="color-option is-active" style="--color: #76f7bf" type="button" data-color="#76f7bf"></button>
+                <button class="color-option" style="--color: #82c8ff" type="button" data-color="#82c8ff"></button>
+                <button class="color-option" style="--color: #ff9bc8" type="button" data-color="#ff9bc8"></button>
+                <button class="color-option" style="--color: #ffd166" type="button" data-color="#ffd166"></button>
+              </div>
+            </label>
+            <button class="primary-button" type="submit">Add habit</button>
+          </form>
+
+          <div class="actions">
+            <button class="ghost-button" id="completeTodayButton" type="button">Complete today</button>
+            <button class="ghost-button" id="resetButton" type="button">Reset demo</button>
+          </div>
+        </aside>
+
+        <section class="habit-board">
+          <div class="board-heading">
+            <div>
+              <p class="eyebrow">this week</p>
+              <h2>Habit Board</h2>
+            </div>
+          </div>
+
+          <div class="stats">
+            <article class="stat-card">
+              <span id="activeHabits">0</span>
+              <p>Active habits</p>
+            </article>
+            <article class="stat-card">
+              <span id="completedCells">0</span>
+              <p>Completed cells</p>
+            </article>
+            <article class="stat-card">
+              <span id="bestStreak">0</span>
+              <p>Best streak</p>
+            </article>
+          </div>
+
+          <div class="days" id="daysHeader"></div>
+          <div id="habitRows"></div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const starterHabits = [
+        { id: createId(), name: "Study coding", color: "#76f7bf", done: [true, true, false, true, false, false, false] },
+        { id: createId(), name: "Gym session", color: "#82c8ff", done: [true, false, true, false, true, false, false] },
+        { id: createId(), name: "Read notes", color: "#ff9bc8", done: [false, true, true, true, false, false, false] },
+      ];
+
+      const storageKey = "habit-grid-state";
+      const habitForm = document.querySelector("#habitForm");
+      const habitName = document.querySelector("#habitName");
+      const colorRow = document.querySelector("#colorRow");
+      const daysHeader = document.querySelector("#daysHeader");
+      const habitRows = document.querySelector("#habitRows");
+      const resetButton = document.querySelector("#resetButton");
+      const completeTodayButton = document.querySelector("#completeTodayButton");
+      let selectedColor = "#76f7bf";
+      let habits = loadHabits();
+
+      function createId() {
+        return `habit-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function loadHabits() {
+        const saved = localStorage.getItem(storageKey);
+        return saved ? JSON.parse(saved) : starterHabits;
+      }
+
+      function saveHabits() {
+        localStorage.setItem(storageKey, JSON.stringify(habits));
+      }
+
+      function todayIndex() {
+        return (new Date().getDay() + 6) % 7;
+      }
+
+      function longestStreak(done) {
+        let best = 0;
+        let current = 0;
+
+        done.forEach((value) => {
+          current = value ? current + 1 : 0;
+          best = Math.max(best, current);
+        });
+
+        return best;
+      }
+
+      function renderHeader() {
+        daysHeader.innerHTML = `<span>Habit</span>${days
+          .map((day) => `<span>${day}</span>`)
+          .join("")}<span></span>`;
+      }
+
+      function renderHabits() {
+        if (habits.length === 0) {
+          habitRows.innerHTML = `<div class="empty">No habits yet. Add one to start your weekly grid.</div>`;
+        } else {
+          habitRows.innerHTML = habits
+            .map(
+              (habit) => `
+                <div class="habit-row">
+                  <div class="habit-name">
+                    <span class="habit-dot" style="--color: ${habit.color}"></span>
+                    <span>${habit.name}</span>
+                  </div>
+                  ${habit.done
+                    .map(
+                      (done, index) => `
+                        <button
+                          class="cell ${done ? "is-done" : ""}"
+                          style="--color: ${habit.color}"
+                          type="button"
+                          data-id="${habit.id}"
+                          data-day="${index}"
+                          aria-label="Toggle ${habit.name} for ${days[index]}"
+                        ></button>
+                      `
+                    )
+                    .join("")}
+                  <button class="remove-button" type="button" data-remove="${habit.id}" aria-label="Remove ${habit.name}">x</button>
+                </div>
+              `
+            )
+            .join("");
+        }
+
+        renderStats();
+      }
+
+      function renderStats() {
+        const totalCells = habits.length * 7;
+        const completed = habits.reduce(
+          (sum, habit) => sum + habit.done.filter(Boolean).length,
+          0
+        );
+        const percent = totalCells === 0 ? 0 : Math.round((completed / totalCells) * 100);
+        const best = habits.reduce((max, habit) => Math.max(max, longestStreak(habit.done)), 0);
+
+        document.querySelector("#completionScore").textContent = `${percent}%`;
+        document.querySelector("#activeHabits").textContent = habits.length;
+        document.querySelector("#completedCells").textContent = completed;
+        document.querySelector("#bestStreak").textContent = best;
+      }
+
+      colorRow.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-color]");
+
+        if (!button) {
+          return;
+        }
+
+        selectedColor = button.dataset.color;
+        document
+          .querySelectorAll(".color-option")
+          .forEach((option) => option.classList.toggle("is-active", option === button));
+      });
+
+      habitForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        habits.push({
+          id: createId(),
+          name: habitName.value.trim(),
+          color: selectedColor,
+          done: Array(7).fill(false),
+        });
+        habitForm.reset();
+        saveHabits();
+        renderHabits();
+      });
+
+      habitRows.addEventListener("click", (event) => {
+        const cell = event.target.closest("[data-id][data-day]");
+        const remove = event.target.closest("[data-remove]");
+
+        if (cell) {
+          habits = habits.map((habit) =>
+            habit.id === cell.dataset.id
+              ? {
+                  ...habit,
+                  done: habit.done.map((value, index) =>
+                    index === Number(cell.dataset.day) ? !value : value
+                  ),
+                }
+              : habit
+          );
+        }
+
+        if (remove) {
+          habits = habits.filter((habit) => habit.id !== remove.dataset.remove);
+        }
+
+        saveHabits();
+        renderHabits();
+      });
+
+      completeTodayButton.addEventListener("click", () => {
+        const index = todayIndex();
+        habits = habits.map((habit) => ({
+          ...habit,
+          done: habit.done.map((value, dayIndex) => (dayIndex === index ? true : value)),
+        }));
+        saveHabits();
+        renderHabits();
+      });
+
+      resetButton.addEventListener("click", () => {
+        habits = starterHabits.map((habit) => ({ ...habit, id: createId(), done: [...habit.done] }));
+        saveHabits();
+        renderHabits();
+      });
+
+      renderHeader();
+      renderHabits();
+    </script>
+  </body>
+</html>
